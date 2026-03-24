@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DEANGELISBUS - Sistema Gestione Completo</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f7fa;
+    }
+    
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 250px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      margin-bottom: 40px;
+    }
+    
+    .menu-item {
+      padding: 12px 15px;
+      margin: 5px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .menu-item:hover {
+      background: rgba(255,255,255,0.1);
+    }
+    .menu-item.active {
+      background: rgba(255,255,255,0.2);
+    }
+    
+    .content {
+      margin-left: 250px;
+      padding: 30px;
+    }
+    
+    .header {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      color: #1a202c;
+      margin-bottom: 5px;
+    }
+    
+    .subtitle {
+      color: #718096;
+      font-size: 14px;
+    }
+    
+    .section {
+      display: none;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .section.active {
+      display: block;
+    }
+    
+    .upload-zone {
+      border: 3px dashed #667eea;
+      border-radius: 12px;
+      padding: 60px 20px;
+      text-align: center;
+      background: #f7fafc;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+    .upload-zone:hover {
+      background: #edf2f7;
+      border-color: #5a67d8;
+    }
+    
+    .split-view {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin: 20px 0;
+    }
+    
+    .panel {
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 15px;
+      background: #f7fafc;
+    }
+    
+    .panel-title {
+      font-weight: 700;
+      color: #2d3748;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+    
+    #pdf-preview {
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      overflow: auto;
+      max-height: 500px;
+      background: white;
+      padding: 10px;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #667eea;
+      color: white;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    tr:nth-child(even) {
+      background: #f7fafc;
+    }
+    
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 14px;
+    }
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #5a67d8;
+      transform: translateY(-2px);
+    }
+    .btn-success {
+      background: #48bb78;
+      color: white;
+    }
+    .btn-danger {
+      background: #f56565;
+      color: white;
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+    .btn-secondary {
+      background: #718096;
+      color: white;
+    }
+    
+    input, select, textarea {
+      width: 100%;
+      padding: 6px;
+      border: 1px solid #cbd5e0;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+      border-radius: 12px;
+      color: white;
+    }
+    .stat-label {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-top: 5px;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 10px;
+      margin: 15px 0;
+      flex-wrap: wrap;
+    }
+    
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    .alert-success {
+      background: #c6f6d5;
+      border-left: 4px solid #48bb78;
+      color: #22543d;
+    }
+    .alert-warning {
+      background: #fef5e7;
+      border-left: 4px solid #ed8936;
+      color: #7c2d12;
+    }
+    .alert-info {
+      background: #bee3f8;
+      border-left: 4px solid #4299e1;
+      color: #2c5282;
+    }
+    
+    .presence-row {
+      background: #f0fff4;
+    }
+    .presence-row.missing {
+      background: #fff5f5;
+    }
+  </style>
+</head>
+<body>
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="logo">🚌 DEANGELISBUS</div>
+    <div class="menu-item active" onclick="showSection('carica-turni')">
+      📄 Carica Turni
+    </div>
+    <div class="menu-item" onclick="showSection('presenze')">
+      ✅ Presenze Autisti
+    </div>
+    <div class="menu-item" onclick="showSection('report')">
+      📊 Report & Export
+    </div>
+    <div class="menu-item" onclick="showSection('impostazioni')">
+      ⚙️ Impostazioni
+    </div>
+  </div>
+  
+  <!-- Content -->
+  <div class="content">
+    <div class="header">
+      <h1>Sistema Gestione Turni</h1>
+      <p class="subtitle">Gestione completa: da PDF a presenze a export consulente</p>
+    </div>
+    
+    <!-- SEZIONE 1: Carica Turni -->
+    <div id="carica-turni" class="section active">
+      <h2 style="margin-bottom: 20px;">📄 Carica e Assegna Turni</h2>
+      
+      <div class="upload-zone" id="uploadZone">
+        <h3 style="color: #667eea; margin-bottom: 10px;">📤 Carica PDF Turni</h3>
+        <p style="color: #718096;">Trascina il PDF qui o click per selezionare</p>
+        <input type="file" id="pdfInput" accept=".pdf" style="display: none;">
+      </div>
+      
+      <div id="turni-content" style="display: none;">
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Turni Estratti</div>
+            <div class="stat-value" id="stat-turni">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Autisti</div>
+            <div class="stat-value" id="stat-autisti">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Periodo</div>
+            <div class="stat-value" id="stat-periodo" style="font-size: 18px;">-</div>
+          </div>
+        </div>
+        
+        <div class="controls">
+          <button class="btn btn-success" onclick="assegnaTurni()">✅ ASSEGNA TURNI AGLI AUTISTI</button>
+          <button class="btn btn-secondary" onclick="aggiungiTurno()">➕ Aggiungi Turno</button>
+          <button class="btn btn-secondary" onclick="ricaricaPDF()">🔄 Nuovo PDF</button>
+        </div>
+        
+        <div class="split-view">
+          <div class="panel">
+            <div class="panel-title">📄 Anteprima PDF</div>
+            <div id="pdf-preview">
+              <p style="text-align: center; color: #a0aec0; padding: 30px;">Caricamento...</p>
+            </div>
+          </div>
+          
+          <div class="panel">
+            <div class="panel-title">📊 Turni Programmati (Editabili)</div>
+            <div style="overflow: auto; max-height: 500px;">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Autista</th>
+                    <th>Tipo</th>
+                    <th>Descrizione</th>
+                    <th>🗑️</th>
+                  </tr>
+                </thead>
+                <tbody id="turni-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- SEZIONE 2: Presenze -->
+    <div id="presenze" class="section">
+      <h2 style="margin-bottom: 20px;">✅ Presenze Autisti</h2>
+      
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-label">Presenze Confermate</div>
+          <div class="stat-value" id="stat-presenze-ok">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">In Attesa</div>
+          <div class="stat-value" id="stat-presenze-pending">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Totale Ore</div>
+          <div class="stat-value" id="stat-ore-totali">0h</div>
+        </div>
+      </div>
+      
+      <div class="controls">
+        <input type="date" id="filtro-data" onchange="filtraPresenze()">
+        <select id="filtro-autista" onchange="filtraPresenze()">
+          <option value="">Tutti gli autisti</option>
+        </select>
+        <button class="btn btn-primary" onclick="aggiornaPresenze()">🔄 Aggiorna</button>
+      </div>
+      
+      <div style="overflow: auto; max-height: 600px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Autista</th>
+              <th>Turno Programmato</th>
+              <th>Ora Inizio Effettiva</th>
+              <th>Ora Fine Effettiva</th>
+              <th>Km</th>
+              <th>Note</th>
+              <th>Stato</th>
+            </tr>
+          </thead>
+          <tbody id="presenze-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    
+    <!-- SEZIONE 3: Report & Export -->
+    <div id="report" class="section">
+      <h2 style="margin-bottom: 20px;">📊 Report & Export</h2>
+      
+      <div class="alert alert-info">
+        <strong>💡 Esportazioni Disponibili:</strong><br>
+        1. Excel per autista (con calcolo indennità)<br>
+        2. File mensile per consulente paghe
+      </div>
+      
+      <div class="controls">
+        <label>Periodo:</label>
+        <input type="month" id="periodo-export" value="">
+        <button class="btn btn-success" onclick="esportaExcelAutisti()">📥 Excel per Autisti</button>
+        <button class="btn btn-success" onclick="esportaMensileConsulente()">📥 File Consulente</button>
+      </div>
+      
+      <h3 style="margin: 30px 0 15px;">Riepilogo Mensile</h3>
+      <div id="riepilogo-mensile">
+        <p style="color: #718096;">Seleziona un periodo per vedere il riepilogo</p>
+      </div>
+    </div>
+    
+    <!-- SEZIONE 4: Impostazioni -->
+    <div id="impostazioni" class="section">
+      <h2 style="margin-bottom: 20px;">⚙️ Impostazioni Sistema</h2>
+      
+      <h3>Indennità e Tariffe</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Voce</th>
+            <th>Importo (€)</th>
+            <th>Azioni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Indennità trasferta giornaliera</td>
+            <td><input type="number" id="indem-trasferta" value="15" step="0.01"></td>
+            <td><button class="btn btn-primary" onclick="salvaImpostazioni()">💾 Salva</button></td>
+          </tr>
+          <tr>
+            <td>Rimborso km (€/km)</td>
+            <td><input type="number" id="rimborso-km" value="0.35" step="0.01"></td>
+            <td><button class="btn btn-primary" onclick="salvaImpostazioni()">💾 Salva</button></td>
+          </tr>
+        </tbody>
+      </table>
+      
+      <h3 style="margin-top: 30px;">Dati Sistema</h3>
+      <div class="controls">
+        <button class="btn btn-danger" onclick="resetSistema()">🗑️ Reset Sistema (Attenzione!)</button>
+        <button class="btn btn-secondary" onclick="esportaBackup()">💾 Esporta Backup</button>
+        <button class="btn btn-secondary" onclick="importaBackup()">📥 Importa Backup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    
+    // === STATO GLOBALE ===
+    let turniProgrammati = [];
+    let presenzeEffettive = [];
+    let impostazioni = {
+      indemTrasferta: 15,
+      rimborsoKm: 0.35
+    };
+    
+    const autistiLista = [
+      'ARMANDI', 'CAPOBIANCO', 'CANCELLIERE', 'CONSOLI', 'DEMARCO',
+      'DIALLO', 'GUERRIERI', 'MANGIONE', 'OLIVOPOTENZA', 'PAPAPIETRO',
+      'RECCHIA', 'SCALERA', 'TIMPONE', 'VIZZUSO'
+    ];
+    
+    // === INIT ===
+    window.addEventListener('load', () => {
+      caricaDati();
+      setupUpload();
+      
+      // Imposta mese corrente per export
+      const oggi = new Date();
+      document.getElementById('periodo-export').value = 
+        `${oggi.getFullYear()}-${String(oggi.getMonth() + 1).padStart(2, '0')}`;
+    });
+    
+    function caricaDati() {
+      const stored = localStorage.getItem('DEANGELISBUS_SISTEMA');
+      if (stored) {
+        const data = JSON.parse(stored);
+        turniProgrammati = data.turniProgrammati || [];
+        presenzeEffettive = data.presenzeEffettive || [];
+        impostazioni = data.impostazioni || impostazioni;
+        
+        // Aggiorna UI impostazioni
+        document.getElementById('indem-trasferta').value = impostazioni.indemTrasferta;
+        document.getElementById('rimborso-km').value = impostazioni.rimborsoKm;
+      }
+    }
+    
+    function salvaDati() {
+      localStorage.setItem('DEANGELISBUS_SISTEMA', JSON.stringify({
+        turniProgrammati,
+        presenzeEffettive,
+        impostazioni
+      }));
+      
+      // Sincronizza con app autisti
+      localStorage.setItem('DEANGELISBUS_TURNI_ASSEGNATI', JSON.stringify({
+        turni: turniProgrammati,
+        timestamp: Date.now()
+      }));
+    }
+    
+    // === NAVIGAZIONE ===
+    function showSection(id) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+      
+      document.getElementById(id).classList.add('active');
+      event.target.classList.add('active');
+      
+      if (id === 'presenze') {
+        aggiornaPresenze();
+      } else if (id === 'report') {
+        aggiornaRiepilogo();
+      }
+    }
+    
+    // === UPLOAD PDF ===
+    function setupUpload() {
+      const zone = document.getElementById('uploadZone');
+      const input = document.getElementById('pdfInput');
+      
+      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        zone.style.borderColor = '#5a67d8';
+      });
+      zone.addEventListener('dragleave', () => {
+        zone.style.borderColor = '#667eea';
+      });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.borderColor = '#667eea';
+        if (e.dataTransfer.files[0]?.type === 'application/pdf') {
+          caricaPDF(e.dataTransfer.files[0]);
+        }
+      });
+      
+      input.addEventListener('change', e => {
+        if (e.target.files[0]) caricaPDF(e.target.files[0]);
+      });
+    }
+    
+    async function caricaPDF(file) {
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+        
+        // Render anteprima
+        await renderPDFPreview(pdf);
+        
+        // Genera template base (l'utente compilerà manualmente guardando il PDF)
+        generaTemplateTurni();
+        
+        document.getElementById('turni-content').style.display = 'block';
+        
+      } catch (error) {
+        alert('❌ Errore caricamento PDF: ' + error.message);
+      }
+    }
+    
+    async function renderPDFPreview(pdf) {
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({scale: 1.2});
+      
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      
+      await page.render({
+        canvasContext: canvas.getContext('2d'),
+        viewport: viewport
+      }).promise;
+      
+      document.getElementById('pdf-preview').innerHTML = '';
+      document.getElementById('pdf-preview').appendChild(canvas);
+    }
+    
+    function generaTemplateTurni() {
+      // Genera template vuoto per 5 giorni
+      turniProgrammati = [];
+      
+      const oggi = new Date();
+      for (let i = 0; i < 5; i++) {
+        const data = new Date(oggi);
+        data.setDate(data.getDate() + i);
+        const dataStr = data.toISOString().split('T')[0];
+        
+        autistiLista.forEach(autista => {
+          turniProgrammati.push({
+            id: `${autista}-${dataStr}`,
+            data: dataStr,
+            autista: autista,
+            oraInizio: '07:00',
+            oraFine: '15:00',
+            tipo: 'TPL',
+            descrizione: '',
+            assegnato: false
+          });
+        });
+      }
+      
+      renderTabellaAssemble();
+      updateStats();
+    }
+    
+    function renderTabellaTurni() {
+      const tbody = document.getElementById('turni-tbody');
+      tbody.innerHTML = '';
+      
+      // Raggruppa per autista
+      const byAutista = {};
+      turniProgrammati.forEach(t => {
+        if (!byAutista[t.autista]) byAutista[t.autista] = [];
+        byAutista[t.autista].push(t);
+      });
+      
+      Object.keys(byAutista).sort().forEach(autista => {
+        byAutista[autista].sort((a, b) => a.data.localeCompare(b.data)).forEach(t => {
+          const row = tbody.insertRow();
+          row.innerHTML = `
+            <td><input type="date" value="${t.data}" onchange="updateTurno('${t.id}', 'data', this.value)"></td>
+            <td style="font-weight: 600;">${t.autista}</td>
+            <td>
+              <select onchange="updateTurno('${t.id}', 'tipo', this.value)">
+                <option value="TPL" ${t.tipo==='TPL'?'selected':''}>TPL</option>
+                <option value="NCC" ${t.tipo==='NCC'?'selected':''}>NCC</option>
+                <option value="RIPOSO" ${t.tipo==='RIPOSO'?'selected':''}>RIPOSO</option>
+                <option value="FERIE" ${t.tipo==='FERIE'?'selected':''}>FERIE</option>
+                <option value="MALATTIA" ${t.tipo==='MALATTIA'?'selected':''}>MALATTIA</option>
+              </select>
+            </td>
+            <td><textarea onchange="updateTurno('${t.id}', 'descrizione', this.value)" placeholder="Compila guardando PDF...">${t.descrizione}</textarea></td>
+            <td><button class="btn btn-danger" onclick="rimuoviTurno('${t.id}')">🗑️</button></td>
+          `;
+        });
+      });
+    }
+    
+    function updateTurno(id, field, value) {
+      const turno = turniProgrammati.find(t => t.id === id);
+      if (turno) {
+        turno[field] = value;
+        updateStats();
+      }
+    }
+    
+    function rimuoviTurno(id) {
+      if (confirm('Rimuovere questo turno?')) {
+        turniProgrammati = turniProgrammati.filter(t => t.id !== id);
+        renderTabellaTurni();
+        updateStats();
+      }
+    }
+    
+    function aggiungiTurno() {
+      const id = `NUOVO-${Date.now()}`;
+      turniProgrammati.push({
+        id,
+        data: new Date().toISOString().split('T')[0],
+        autista: 'NUOVO',
+        oraInizio: '07:00',
+        oraFine: '15:00',
+        tipo: 'TPL',
+        descrizione: '',
+        assegnato: false
+      });
+      renderTabellaTurni();
+      updateStats();
+    }
+    
+    function updateStats() {
+      const compilati = turniProgrammati.filter(t => t.descrizione && t.descrizione.trim());
+      document.getElementById('stat-turni').textContent = compilati.length;
+      document.getElementById('stat-autisti').textContent = new Set(compilati.map(t => t.autista)).size;
+      
+      const date = compilati.map(t => t.data).sort();
+      if (date.length > 0) {
+        const min = date[0].split('-').slice(1).join('/');
+        const max = date[date.length - 1].split('-').slice(1).join('/');
+        document.getElementById('stat-periodo').textContent = `${min}-${max}`;
+      }
+    }
+    
+    function assegnaTurni() {
+      const compilati = turniProgrammati.filter(t => t.descrizione && t.descrizione.trim());
+      
+      if (compilati.length === 0) {
+        alert('⚠️ Nessun turno compilato! Compila almeno una descrizione.');
+        return;
+      }
+      
+      // Validazione: cerca conflitti
+      const conflitti = validaTurni(compilati);
+      if (conflitti.length > 0) {
+        const msg = `⚠️ Trovati ${conflitti.length} potenziali conflitti:\n\n` + 
+                    conflitti.slice(0, 5).map(c => `- ${c}`).join('\n');
+        if (!confirm(msg + '\n\nAssegnare comunque?')) {
+          return;
+        }
+      }
+      
+      // Assegna
+      compilati.forEach(t => t.assegnato = true);
+      salvaDati();
+      
+      alert(`✅ ${compilati.length} turni assegnati agli autisti!\n\nGli autisti possono ora vedere i turni nell'app.`);
+    }
+    
+    function validaTurni(turni) {
+      const conflitti = [];
+      
+      // Controlla se stesso autista ha più turni stesso giorno
+      const byAutistaData = {};
+      turni.forEach(t => {
+        const key = `${t.autista}-${t.data}`;
+        if (!byAutistaData[key]) byAutistaData[key] = [];
+        byAutistaData[key].push(t);
+      });
+      
+      Object.entries(byAutistaData).forEach(([key, lista]) => {
+        if (lista.length > 1 && !lista.every(t => t.tipo === 'RIPOSO')) {
+          conflitti.push(`${lista[0].autista} ha ${lista.length} turni il ${lista[0].data}`);
+        }
+      });
+      
+      return conflitti;
+    }
+    
+    function ricaricaPDF() {
+      document.getElementById('turni-content').style.display = 'none';
+      document.getElementById('pdfInput').value = '';
+      turniProgrammati = [];
+    }
+    
+    // === PRESENZE ===
+    function aggiornaPresenze() {
+      // Carica presenze da localStorage (salvate da app autisti)
+      const stored = localStorage.getItem('DEANGELISBUS_PRESENZE');
+      if (stored) {
+        presenzeEffettive = JSON.parse(stored);
+      }
+      
+      renderTabellaPresenze();
+      updateStatsPresenze();
+      popolaFiltroAutisti();
+    }
+    
+    function renderTabellaPresenze() {
+      const tbody = document.getElementById('presenze-tbody');
+      tbody.innerHTML = '';
+      
+      if (presenzeEffettive.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:30px;color:#a0aec0;">Nessuna presenza registrata</td></tr>';
+        return;
+      }
+      
+      presenzeEffettive.forEach(p => {
+        const row = tbody.insertRow();
+        row.className = p.confermato ? 'presence-row' : 'presence-row missing';
+        row.innerHTML = `
+          <td>${p.data}</td>
+          <td>${p.autista}</td>
+          <td>${p.turnoProgrammato || '-'}</td>
+          <td>${p.oraInizioEffettiva || '-'}</td>
+          <td>${p.oraFineEffettiva || '-'}</td>
+          <td>${p.km || '-'}</td>
+          <td>${p.note || '-'}</td>
+          <td>${p.confermato ? '✅ Confermato' : '⏳ In attesa'}</td>
+        `;
+      });
+    }
+    
+    function updateStatsPresenze() {
+      const confermate = presenzeEffettive.filter(p => p.confermato).length;
+      const pending = presenzeEffettive.length - confermate;
+      
+      document.getElementById('stat-presenze-ok').textContent = confermate;
+      document.getElementById('stat-presenze-pending').textContent = pending;
+      
+      // Calcola ore totali
+      let oreTotali = 0;
+      presenzeEffettive.forEach(p => {
+        if (p.oraInizioEffettiva && p.oraFineEffettiva) {
+          const [h1, m1] = p.oraInizioEffettiva.split(':').map(Number);
+          const [h2, m2] = p.oraFineEffettiva.split(':').map(Number);
+          oreTotali += (h2 * 60 + m2) - (h1 * 60 + m1);
+        }
+      });
+      document.getElementById('stat-ore-totali').textContent = Math.round(oreTotali / 60) + 'h';
+    }
+    
+    function popolaFiltroAutisti() {
+      const select = document.getElementById('filtro-autista');
+      const autisti = [...new Set(presenzeEffettive.map(p => p.autista))].sort();
+      
+      select.innerHTML = '<option value="">Tutti gli autisti</option>';
+      autisti.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a;
+        opt.textContent = a;
+        select.appendChild(opt);
+      });
+    }
+    
+    function filtraPresenze() {
+      // TODO: implementare filtro
+    }
+    
+    // === EXPORT ===
+    function esportaExcelAutisti() {
+      const periodo = document.getElementById('periodo-export').value;
+      if (!periodo) {
+        alert('Seleziona un periodo!');
+        return;
+      }
+      
+      // Filtra presenze per periodo
+      const [anno, mese] = periodo.split('-');
+      const presenzeMese = presenzeEffettive.filter(p => {
+        const [a, m] = p.data.split('-');
+        return a === anno && m === mese;
+      });
+      
+      if (presenzeMese.length === 0) {
+        alert('Nessuna presenza nel periodo selezionato!');
+        return;
+      }
+      
+      // Raggruppa per autista
+      const byAutista = {};
+      presenzeMese.forEach(p => {
+        if (!byAutista[p.autista]) byAutista[p.autista] = [];
+        byAutista[p.autista].push(p);
+      });
+      
+      // Crea Excel per ogni autista
+      Object.entries(byAutista).forEach(([autista, presenze]) => {
+        const data = [];
+        
+        // Header
+        data.push(['DEANGELISBUS - Riepilogo Mensile']);
+        data.push([`Autista: ${autista}`]);
+        data.push([`Periodo: ${periodo}`]);
+        data.push([]);
+        data.push(['Data', 'Turno', 'Ora Inizio', 'Ora Fine', 'Ore', 'Km', 'Indennità Trasferta', 'Rimborso Km', 'Totale', 'Note']);
+        
+        let totaleOre = 0;
+        let totaleKm = 0;
+        let totaleIndennita = 0;
+        let totaleRimborso = 0;
+        
+        presenze.forEach(p => {
+          const ore = calcolaOre(p.oraInizioEffettiva, p.oraFineEffettiva);
+          const km = parseFloat(p.km) || 0;
+          const indennita = impostazioni.indemTrasferta;
+          const rimborso = km * impostazioni.rimborsoKm;
+          const totale = indennita + rimborso;
+          
+          data.push([
+            p.data,
+            p.turnoProgrammato,
+            p.oraInizioEffettiva,
+            p.oraFineEffettiva,
+            ore,
+            km,
+            indennita.toFixed(2),
+            rimborso.toFixed(2),
+            totale.toFixed(2),
+            p.note || ''
+          ]);
+          
+          totaleOre += ore;
+          totaleKm += km;
+          totaleIndennita += indennita;
+          totaleRimborso += rimborso;
+        });
+        
+        data.push([]);
+        data.push(['TOTALI', '', '', '', totaleOre.toFixed(2), totaleKm, totaleIndennita.toFixed(2), totaleRimborso.toFixed(2), (totaleIndennita + totaleRimborso).toFixed(2), '']);
+        
+        // Genera file Excel
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        XLSX.utils.book_append_sheet(wb, ws, autista);
+        XLSX.writeFile(wb, `${autista}_${periodo}.xlsx`);
+      });
+      
+      alert(`✅ Generati ${Object.keys(byAutista).length} file Excel (uno per autista)!`);
+    }
+    
+    function esportaMensileConsulente() {
+      const periodo = document.getElementById('periodo-export').value;
+      if (!periodo) {
+        alert('Seleziona un periodo!');
+        return;
+      }
+      
+      // TODO: genera file CSV per consulente
+      alert('⏳ Funzionalità in sviluppo...');
+    }
+    
+    function calcolaOre(inizio, fine) {
+      if (!inizio || !fine) return 0;
+      const [h1, m1] = inizio.split(':').map(Number);
+      const [h2, m2] = fine.split(':').map(Number);
+      return ((h2 * 60 + m2) - (h1 * 60 + m1)) / 60;
+    }
+    
+    function aggiornaRiepilogo() {
+      // TODO: mostra riepilogo mensile
+    }
+    
+    // === IMPOSTAZIONI ===
+    function salvaImpostazioni() {
+      impostazioni.indemTrasferta = parseFloat(document.getElementById('indem-trasferta').value);
+      impostazioni.rimborsoKm = parseFloat(document.getElementById('rimborso-km').value);
+      salvaDati();
+      alert('✅ Impostazioni salvate!');
+    }
+    
+    function resetSistema() {
+      if (confirm('⚠️ ATTENZIONE!\n\nQuesto cancellerà TUTTI i dati:\n- Turni programmati\n- Presenze\n- Impostazioni\n\nSei sicuro?')) {
+        localStorage.removeItem('DEANGELISBUS_SISTEMA');
+        localStorage.removeItem('DEANGELISBUS_TURNI_ASSEGNATI');
+        localStorage.removeItem('DEANGELISBUS_PRESENZE');
+        location.reload();
+      }
+    }
+    
+    function esportaBackup() {
+      const data = {
+        turniProgrammati,
+        presenzeEffettive,
+        impostazioni,
+        timestamp: new Date().toISOString()
+      };
+      
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+    }
+    
+    function importaBackup() {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.json';
+      input.onchange = async (e) => {
+        const file = e.target.files[0];
+        const text = await file.text();
+        const data = JSON.parse(text);
+        
+        turniProgrammati = data.turniProgrammati || [];
+        presenzeEffettive = data.presenzeEffettive || [];
+        impostazioni = data.impostazioni || impostazioni;
+        
+        salvaDati();
+        location.reload();
+      };
+      input.click();
+    }
+  </script>
+</body>
+</html>
